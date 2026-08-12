@@ -1,7 +1,7 @@
 'use client';
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
-import { refreshSession, setAccessToken } from '@/lib/apiClient';
+import { refreshSession, setAccessToken, setOnSessionExpired } from '@/lib/apiClient';
 import { authService } from '@/services/authService';
 import type { AuthUser } from '@/types';
 
@@ -55,6 +55,17 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     return () => {
       cancelled = true;
     };
+  }, []);
+
+  // An expired session must not leave a stale `authenticated` behind — the
+  // route guard reads this status, so flipping it is what triggers the
+  // redirect to /login.
+  useEffect(() => {
+    setOnSessionExpired(() => {
+      setUser(null);
+      setStatus('anonymous');
+    });
+    return () => setOnSessionExpired(null);
   }, []);
 
   const login = useCallback(async (email: string, password: string) => {

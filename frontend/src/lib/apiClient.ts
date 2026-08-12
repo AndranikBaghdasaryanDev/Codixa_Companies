@@ -54,6 +54,17 @@ export function getAccessToken(): string | null {
   return accessToken;
 }
 
+/**
+ * Fired when a request comes back 401 and the refresh that followed also
+ * failed — the session is gone mid-browse. `AuthProvider` listens and flips to
+ * `anonymous`, which is what actually sends the user to `/login`.
+ */
+let onSessionExpired: (() => void) | null = null;
+
+export function setOnSessionExpired(handler: (() => void) | null): void {
+  onSessionExpired = handler;
+}
+
 async function rawRequest(path: string, init: RequestInit): Promise<Response> {
   return fetch(`${BASE_URL}${path}`, {
     ...init,
@@ -108,6 +119,7 @@ async function request<T>(
   if (response.status === 401 && retryOnAuthFailure && !path.startsWith('/auth/')) {
     const refreshed = await refreshSession();
     if (refreshed) response = await rawRequest(path, init);
+    else onSessionExpired?.();
   }
 
   if (response.status === 204) {

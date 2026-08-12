@@ -1,7 +1,7 @@
 'use client';
 
 import { useRouter, useSearchParams } from 'next/navigation';
-import { Suspense, useState } from 'react';
+import { Suspense, useEffect, useState } from 'react';
 import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
 import { Card } from '@/components/ui/primitives';
@@ -10,11 +10,28 @@ import { ApiError } from '@/lib/apiClient';
 import { useT } from '@/i18n/I18nProvider';
 import { LanguageSwitcher } from '@/components/layout/LanguageSwitcher';
 
+/**
+ * `next` arrives in the URL, so it is attacker-controlled: only a same-site
+ * path is ever followed. `//evil.com` is a protocol-relative URL, which is why
+ * a leading slash alone is not enough.
+ */
+function safeNext(value: string | null): string | null {
+  if (!value?.startsWith('/') || value.startsWith('//')) return null;
+  return value;
+}
+
 function LoginForm() {
   const router = useRouter();
   const params = useSearchParams();
-  const { login } = useAuth();
+  const { login, status } = useAuth();
   const t = useT();
+  const next = safeNext(params.get('next'));
+
+  // Someone who already has a session has no business on the sign-in screen —
+  // this is the other half of the route guard.
+  useEffect(() => {
+    if (status === 'authenticated') router.replace(next ?? '/dashboard');
+  }, [status, router, next]);
 
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -34,7 +51,7 @@ function LoginForm() {
         router.push('/settings/password');
         return;
       }
-      router.push(params.get('next') ?? '/dashboard');
+      router.push(next ?? '/dashboard');
     } catch (caught) {
       setError(caught instanceof ApiError ? caught.message : t('auth.signInError'));
     } finally {
