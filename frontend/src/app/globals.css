@@ -1,0 +1,286 @@
+@import 'tailwindcss';
+
+/**
+ * Codixa Companies design system.
+ *
+ * The brand palette is four colours:
+ *   #EFFFFB  #50D890  #4F98CA  #272727
+ *
+ * They stay recognisable, but they do not run the whole interface. Green is
+ * reserved for the single primary action and for "good" status; blue carries
+ * navigation, links and secondary information; a restrained violet and amber
+ * cover the remaining semantic categories so a table of badges can be scanned
+ * without reading it. Everything else is a neutral ramp mixed with a trace of
+ * the brand mint, which is what keeps the product feeling like one thing.
+ *
+ * No component may hardcode a hex value. A missing shade gets added here.
+ */
+@theme {
+  /* ── Brand mint ────────────────────────────────────── */
+  --color-mint-50: #f5fffc;
+  --color-mint-100: #effffb;
+  --color-mint-200: #dcfdf3;
+  --color-mint-300: #b6f5e2;
+
+  /* ── Primary — actions, success ────────────────────── */
+  --color-primary-50: #edfbf3;
+  --color-primary-100: #d2f5e2;
+  --color-primary-200: #aeecca;
+  --color-primary-300: #86e3b1;
+  --color-primary-400: #66dc9d;
+  --color-primary: #50d890;
+  --color-primary-600: #2fa96a;
+  --color-primary-700: #1f8352;
+  --color-primary-800: #17643f;
+
+  /* ── Secondary — navigation, links, information ────── */
+  --color-secondary-50: #eef6fc;
+  --color-secondary-100: #d5e9f6;
+  --color-secondary-200: #b2d5ec;
+  --color-secondary-300: #8fc2e0;
+  --color-secondary: #4f98ca;
+  --color-secondary-600: #3a7ba8;
+  --color-secondary-700: #2a5c7f;
+  --color-secondary-800: #1e4460;
+
+  /* ── Accent — a third category, used sparingly ─────── */
+  --color-accent-50: #f2f1fd;
+  --color-accent-100: #e4e2fa;
+  --color-accent-200: #cbc7f3;
+  --color-accent: #7a6ce0;
+  --color-accent-600: #5f51c4;
+  --color-accent-700: #483c99;
+
+  /* ── Ink / neutral ramp (a hint of mint, not grey) ─── */
+  --color-ink: #272727;
+  --color-ink-900: #2f3130;
+  --color-ink-800: #3d403f;
+  --color-ink-700: #4e5251;
+  --color-ink-600: #626765;
+  --color-ink-500: #7b807e;
+  --color-ink-400: #979c9a;
+  --color-ink-300: #bcc2c0;
+  --color-ink-200: #d8dedc;
+  --color-ink-100: #e9eeec;
+  --color-ink-50: #f2f6f5;
+
+  /* ── Surfaces (§35 — four honest layers) ───────────── */
+  --color-canvas: #f1f6f5;
+  --color-surface: #ffffff;
+  --color-surface-raised: #ffffff;
+  --color-surface-muted: #f6faf9;
+  --color-surface-brand: #effffb;
+  --color-surface-inset: #eff4f3;
+
+  --color-border: #e2e9e7;
+  --color-border-strong: #cfd8d6;
+
+  --color-text: #272727;
+  --color-text-muted: #5b6260;
+  --color-text-faint: #8a908e;
+  --color-text-inverse: #ffffff;
+
+  /* ── Semantic status ───────────────────────────────── */
+  --color-success: #2fa96a;
+  --color-success-surface: #e7f7ee;
+  --color-success-border: #bfe9d3;
+
+  --color-info: #3a7ba8;
+  --color-info-surface: #e9f3fa;
+  --color-info-border: #c3ddef;
+
+  --color-warning: #b07908;
+  --color-warning-surface: #fdf4e3;
+  --color-warning-border: #f0dcb0;
+
+  --color-error: #c2453f;
+  --color-error-surface: #fceceb;
+  --color-error-border: #f2c9c7;
+
+  /* ── Type scale (§8) ───────────────────────────────── */
+  --text-display: 1.75rem;
+  --text-display--line-height: 2.125rem;
+  --text-display--letter-spacing: -0.02em;
+  --text-page: 1.375rem;
+  --text-page--line-height: 1.75rem;
+  --text-page--letter-spacing: -0.015em;
+  --text-section: 1rem;
+  --text-section--line-height: 1.5rem;
+  --text-section--letter-spacing: -0.005em;
+  --text-metric: 1.75rem;
+  --text-metric--line-height: 2rem;
+  --text-metric--letter-spacing: -0.02em;
+  --text-label: 0.6875rem;
+  --text-label--line-height: 1rem;
+  --text-label--letter-spacing: 0.06em;
+
+  /* ── Shape (§33) ───────────────────────────────────── */
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-xl: 16px;
+  --radius-card: 12px;
+  --radius-control: 8px;
+
+  /* ── Elevation (§34 — soft, never heavy) ───────────── */
+  --shadow-xs: 0 1px 2px rgb(39 39 39 / 0.04);
+  --shadow-card: 0 1px 2px rgb(39 39 39 / 0.04), 0 1px 3px rgb(39 39 39 / 0.03);
+  --shadow-raised: 0 2px 8px rgb(39 39 39 / 0.06), 0 8px 24px rgb(39 39 39 / 0.05);
+  --shadow-overlay: 0 12px 40px rgb(39 39 39 / 0.14);
+
+  /* ── Motion (§49) ──────────────────────────────────── */
+  --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-in-out-soft: cubic-bezier(0.4, 0, 0.2, 1);
+  --duration-fast: 120ms;
+  --duration-normal: 200ms;
+  --duration-slow: 320ms;
+
+  /* ── Layout ────────────────────────────────────────── */
+  --sidebar-width: 16rem;
+  --header-height: 3.5rem;
+  --content-max: 84rem;
+}
+
+html,
+body {
+  height: 100%;
+}
+
+body {
+  background: var(--color-canvas);
+  color: var(--color-text);
+  font-family:
+    ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial,
+    'Noto Sans Armenian', sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  font-feature-settings: 'cv02', 'cv03', 'ss01';
+  text-rendering: optimizeLegibility;
+}
+
+/* A single, consistent focus ring everywhere (§55). */
+:where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+  outline: 2px solid var(--color-secondary);
+  outline-offset: 2px;
+  border-radius: var(--radius-control);
+}
+
+/* Numbers in tables and metrics never jitter while they update. */
+.tnum {
+  font-variant-numeric: tabular-nums;
+}
+
+/* ── Loading (§44) ───────────────────────────────────── */
+@keyframes shimmer {
+  100% {
+    transform: translateX(100%);
+  }
+}
+
+.skeleton {
+  position: relative;
+  overflow: hidden;
+  background: var(--color-ink-100);
+  border-radius: var(--radius-sm);
+}
+
+.skeleton::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  transform: translateX(-100%);
+  background: linear-gradient(90deg, transparent, rgb(255 255 255 / 0.65), transparent);
+  animation: shimmer 1.4s infinite;
+}
+
+/* ── Micro-interactions (§48) ────────────────────────── */
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+
+@keyframes scale-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.98);
+  }
+}
+
+@keyframes slide-in-right {
+  from {
+    transform: translateX(110%);
+    opacity: 0;
+  }
+}
+
+@keyframes slide-in-left {
+  from {
+    transform: translateX(-100%);
+  }
+}
+
+@keyframes pop {
+  50% {
+    transform: scale(1.22);
+  }
+}
+
+.animate-fade-in {
+  animation: fade-in var(--duration-normal) var(--ease-out-soft) both;
+}
+
+.animate-rise-in {
+  animation: rise-in var(--duration-normal) var(--ease-out-soft) both;
+}
+
+.animate-scale-in {
+  animation: scale-in var(--duration-normal) var(--ease-out-soft) both;
+}
+
+.animate-slide-in-right {
+  animation: slide-in-right var(--duration-normal) var(--ease-out-soft) both;
+}
+
+.animate-slide-in-left {
+  animation: slide-in-left var(--duration-normal) var(--ease-out-soft) both;
+}
+
+.animate-pop {
+  animation: pop var(--duration-normal) var(--ease-out-soft);
+}
+
+/* Custom scrollbars stay out of the way but remain visible when needed. */
+.scroll-slim {
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-ink-200) transparent;
+}
+
+.scroll-slim::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+.scroll-slim::-webkit-scrollbar-thumb {
+  background: var(--color-ink-200);
+  border-radius: 999px;
+}
+
+/* ── §50: motion is decoration, never the only signal ── */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
