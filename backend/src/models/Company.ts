@@ -75,6 +75,16 @@ const companySchema = new Schema(
     status: { type: String, enum: ['active', 'candidate', 'archived'], default: 'active' },
     verified: { type: Boolean, default: false },
 
+    /**
+     * Position in the curated dataset. 1..ORDERED_COUNT reproduce staff.am's
+     * view-count ordering; everything after it is a company staff.am does not
+     * list, kept in its previous relative order. This is the default browse
+     * order, so it is indexed.
+     */
+    listOrder: { type: Number, default: null },
+    /** Rank on staff.am's IT listing, or null when the company is not on it. */
+    staffRank: { type: Number, default: null },
+
     source: { type: String, default: 'manual' },
     sourceRefs: { type: [sourceRefSchema], default: [] },
     externalIds: {
@@ -95,6 +105,8 @@ companySchema.index({ status: 1, visibility: 1, deletedAt: 1 });
 companySchema.index({ categories: 1 });
 companySchema.index({ city: 1 });
 companySchema.index({ 'metrics.popularity': -1 });
+companySchema.index({ listOrder: 1 });
+companySchema.index({ staffRank: 1 }, { sparse: true });
 companySchema.index(
   { name: 'text', aliases: 'text', rawSector: 'text', city: 'text', description: 'text' },
   { name: 'company_search', weights: { name: 10, aliases: 6, rawSector: 3, city: 2, description: 1 } },

@@ -33,6 +33,10 @@ export interface NormalizedCompany {
   source: string;
   sourceRefs: Array<{ source: string; url: string | null; note: string | null }>;
   externalIds: { datasetRow: number | null; staffAm: string | null };
+  /** Row position in the dataset; also the browse order. */
+  listOrder: number | null;
+  /** staff.am rank, filled in by buildImportPlan — the row alone cannot know it. */
+  staffRank: number | null;
   unparsed: string[];
 }
 
@@ -199,6 +203,8 @@ export function normalizeCompanyRow(row: ParsedCompanyRow): NormalizedCompany {
     source: staffAm && !website ? 'staff.am' : 'markdown-dataset',
     sourceRefs,
     externalIds: { datasetRow: row.datasetRow, staffAm },
+    listOrder: row.datasetRow,
+    staffRank: null,
     unparsed: [...websiteUnparsed, ...emailUnparsed],
   };
 }
@@ -241,6 +247,8 @@ export function normalizeCandidate(candidate: ParsedCandidate): NormalizedCompan
       },
     ],
     externalIds: { datasetRow: null, staffAm: null },
+    listOrder: null,
+    staffRank: null,
     unparsed: [],
   };
 }

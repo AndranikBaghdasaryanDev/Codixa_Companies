@@ -32,7 +32,9 @@ export const companyListQuerySchema = z.object({
   hasEmail: boolish,
   includeCandidates: boolish,
   includeDeleted: boolish,
-  sort: z.string().default('name'),
+  // 'order' is the curated dataset order: staff.am's view-count ranking first,
+  // then the companies staff.am does not list.
+  sort: z.string().default('order'),
 });
 
 export type CompanyListQueryInput = z.infer<typeof companyListQuerySchema>;

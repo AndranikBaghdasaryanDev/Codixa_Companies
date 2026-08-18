@@ -15,6 +15,7 @@ import { ApiError } from '@/lib/apiClient';
 import { useT } from '@/i18n/I18nProvider';
 
 const SORT_OPTIONS = [
+  { value: 'order', key: 'companies.sortStaffOrder' },
   { value: 'name', key: 'companies.sortName' },
   { value: '-name', key: 'companies.sortNameDesc' },
   { value: '-popularity', key: 'companies.sortPopular' },
@@ -28,7 +29,7 @@ export default function CompaniesPage() {
   const [search, setSearch] = useState('');
   const [category, setCategory] = useState('');
   const [city, setCity] = useState('');
-  const [sort, setSort] = useState('name');
+  const [sort, setSort] = useState('order');
   const [page, setPage] = useState(1);
 
   // The header's global search lands here with `?q=`, so one search box in the

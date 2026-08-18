@@ -28,6 +28,10 @@ export interface CompanyListQuery {
 }
 
 const SORTABLE: Record<string, Record<string, 1 | -1>> = {
+  // Dataset order: staff.am's view-count ranking first, then the companies
+  // staff.am does not list. This is the default for an unsorted listing.
+  order: { listOrder: 1 },
+  '-order': { listOrder: -1 },
   name: { name: 1 },
   '-name': { name: -1 },
   popularity: { 'metrics.popularity': 1 },
@@ -107,7 +111,7 @@ export async function findMany(query: CompanyListQuery) {
 
   // Text search must be ordered by relevance unless the caller asked otherwise.
   const usingText = '$text' in filter;
-  const sort = SORTABLE[query.sort] ?? (usingText ? { score: { $meta: 'textScore' } } : { name: 1 });
+  const sort = SORTABLE[query.sort] ?? (usingText ? { score: { $meta: 'textScore' } } : SORTABLE.order!);
 
   const projection = usingText ? { score: { $meta: 'textScore' } } : {};
 

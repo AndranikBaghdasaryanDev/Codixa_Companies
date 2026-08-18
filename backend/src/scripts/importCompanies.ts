@@ -69,6 +69,7 @@ function printReport(plan: ImportPlan, cli: Cli): void {
   console.log(`    With phone ........................ ${pad(s.withPhone, 6)}`);
   console.log(`    With website ...................... ${pad(s.withWebsite, 6)}`);
   console.log(`    With staff.am profile ............. ${pad(s.withStaffAm, 6)}`);
+  console.log(`    With staff.am rank (view order) ... ${pad(s.withStaffRank, 6)}`);
   console.log(`    With no contact data at all ....... ${pad(s.withoutAnyContact, 6)}`);
 
   console.log('\n  CITIES');
@@ -155,11 +156,23 @@ async function persist(plan: ImportPlan): Promise<void> {
       .map((slug) => categoryIdBySlug.get(slug))
       .filter(Boolean);
 
-    // Idempotency key: the dataset row when we have one, otherwise the slug.
-    const filter =
-      company.externalIds.datasetRow !== null
-        ? { 'externalIds.datasetRow': company.externalIds.datasetRow }
-        : { slug: company.slug };
+    // Idempotency key. NOT the dataset row — row numbers shift whenever the
+    // Markdown is re-ordered (as it was for the staff.am ranking), and keying
+    // on them would overwrite one company's document with another's data.
+    //
+    // The slug is checked first because it is the field with the unique index:
+    // keying on staff.am alone would try to INSERT a company whose staff.am id
+    // is new but whose slug already exists, and the insert would then die on
+    // the unique index. Both lookups are resolved to an _id before writing.
+    const existing =
+      (await Company.findOne({ slug: company.slug }).select('_id').lean()) ??
+      (company.externalIds.staffAm
+        ? await Company.findOne({ 'externalIds.staffAm': company.externalIds.staffAm })
+            .select('_id')
+            .lean()
+        : null);
+
+    const filter = existing ? { _id: existing._id } : { slug: company.slug };
 
     try {
       const result = await Company.findOneAndUpdate(
@@ -187,11 +200,13 @@ async function persist(plan: ImportPlan): Promise<void> {
             source: company.source,
             sourceRefs: company.sourceRefs,
             'externalIds.staffAm': company.externalIds.staffAm,
+            'externalIds.datasetRow': company.externalIds.datasetRow,
+            listOrder: company.listOrder,
+            staffRank: company.staffRank,
             unparsed: company.unparsed,
           },
           $setOnInsert: {
             slug: company.slug,
-            'externalIds.datasetRow': company.externalIds.datasetRow,
           },
         },
         // `includeResultMetadata` (Mongoose 8; `rawResult` in 7) returns the raw

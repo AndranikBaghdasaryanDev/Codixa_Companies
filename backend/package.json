@@ -16,7 +16,8 @@
     "import:companies": "tsx src/scripts/importCompanies.ts",
     "test": "node --test --import tsx dist-test/**/*.test.ts",
     "logos": "tsx src/scripts/fetchLogos.ts",
-    "websites": "tsx src/scripts/discoverWebsites.ts"
+    "websites": "tsx src/scripts/discoverWebsites.ts",
+    "reconcile:duplicates": "tsx src/scripts/reconcileDuplicateCompanies.ts"
   },
   "dependencies": {
     "@google/genai": "^2.16.0",

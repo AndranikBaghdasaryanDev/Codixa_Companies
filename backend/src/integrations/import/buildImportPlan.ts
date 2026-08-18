@@ -7,6 +7,7 @@
 import { uniqueSlug } from '../../utils/slug.js';
 import { CANONICAL_CATEGORIES, mapSectorToCategories } from './categoryMap.js';
 import { parseCompaniesMarkdown, type ParseWarning } from './markdownCompanyParser.js';
+import { ORDERED_COUNT, RANKED_NAMES } from './staffAmOrder.js';
 import {
   normalizeCandidate,
   normalizeCompanyRow,
@@ -36,6 +37,7 @@ export interface ImportPlan {
     withPhone: number;
     withWebsite: number;
     withStaffAm: number;
+    withStaffRank: number;
     withoutAnyContact: number;
     citiesBreakdown: Record<string, number>;
     categoryBreakdown: Record<string, number>;
@@ -146,6 +148,33 @@ export function buildImportPlan(markdown: string): ImportPlan {
     company.slug = uniqueSlug(company.slug || 'company', takenSlugs);
   }
 
+  // ── 5b. staff.am ranks ───────────────────────────────────────────────────
+  // The dataset's first ORDERED_COUNT rows ARE the staff.am ordering, so the
+  // row number is the rank. Verified against the snapshot taken at crawl time:
+  // if the Markdown was reordered since, the ranks would be wrong, and a silent
+  // wrong rank is worse than no rank.
+  for (const company of result) {
+    const row = company.listOrder;
+    if (row === null || row > ORDERED_COUNT) continue;
+    const expected = RANKED_NAMES[row - 1];
+    // The snapshot keeps staff.am spacing verbatim; the table parser collapses
+    // runs of whitespace, so compare on the collapsed form.
+    const collapse = (value: string) => value.replace(/\s+/g, ' ').trim();
+    if (
+      expected !== undefined &&
+      collapse(expected) !== collapse(company.name) &&
+      !company.aliases.some((alias) => collapse(alias) === collapse(expected))
+    ) {
+      warnings.push({
+        line: 0,
+        message: `staff.am rank ${row} expected "${expected}" but the dataset has "${company.name}" — rank left empty; re-crawl staff.am`,
+        raw: company.name,
+      });
+      continue;
+    }
+    company.staffRank = row;
+  }
+
   // ── 6. Statistics ────────────────────────────────────────────────────────
   const citiesBreakdown: Record<string, number> = {};
   const categoryBreakdown: Record<string, number> = {};
@@ -180,6 +209,7 @@ export function buildImportPlan(markdown: string): ImportPlan {
       withPhone: result.filter((c) => c.phones.length > 0).length,
       withWebsite: result.filter((c) => c.website).length,
       withStaffAm: result.filter((c) => c.externalIds.staffAm).length,
+      withStaffRank: result.filter((c) => c.staffRank !== null).length,
       withoutAnyContact: result.filter(
         (c) => c.emails.length === 0 && c.phones.length === 0 && !c.website && !c.externalIds.staffAm,
       ).length,
